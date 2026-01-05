@@ -1,17 +1,22 @@
-// @ts-check
 import { defineConfig, devices } from '@playwright/test';
 
-
- 
 export default defineConfig({
   testDir: './tests',
   /* Run tests in files in parallel */
   fullyParallel: true,
-  reporter: 'html',
+  timeout: 30 * 1000,
+  retries: 1,
+  reporter:
+    [
+      ['list'],
+      ['allure-playwright']
+    ],
   use: {
     screenshot: 'only-on-failure',
     headless: false,
     traces: 'only-on-failure',
+    baseURL: 'https://rahulshettyacademy.com',
+    baseURLApi: 'https://api.restful-api.dev',
   },
 
   /* Configure projects for major browsers */

@@ -1,85 +1,58 @@
-const { test, request, expect } = require('@playwright/test');
+const {test, expect } = require('../fixtures/ApiFixture');
 const { APIRequestContext } = require('@playwright/test');
+const apiPayload = require('../testData/ApiTestsTestData.json');
 
-const baseUrl = 'https://api.restful-api.dev';
 let objectId;
-test.beforeAll('Create/add object via API', async ({ request }) => {
-    const response = await request.post(`${baseUrl}/objects`, {
-        data:
-        {
-            "name": "Apple MacBook Pro 16",
-            "data": {
-                "year": 2019,
-                "price": 1849.99,
-                "CPU model": "Intel Core i9",
-                "Hard disk size": "1 TB"
-            }
-        }
-
+test.beforeAll('Create/add object via API', async ({ request, apiBaseUrl } ) => {
+    const response = await request.post(`${apiBaseUrl}/objects`, {
+        data: apiPayload.createData
     }, {
-        Headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        }
+        headers: apiPayload.headers
     });
-    expect(response.status()).toBe(200);
+    expect(response.status()).toBe(apiPayload.statusCodes.create);
     const responseData = await response.json();
-    expect(responseData.name).toBe("Apple MacBook Pro 16");
-    expect(responseData.data.price).toBe(1849.99);
+    expect(responseData.name).toBe(apiPayload.createData.name);
+    expect(responseData.data.price).toBe(apiPayload.createData.data.price);
     objectId = responseData.id;
 });
 
-test('Get the single object via API', async ({ request }) => {
-    const response = await request.get(`${baseUrl}/objects/${objectId}`);
-    expect(response.status()).toBe(200);
+test('Get the single object via API', async ({ request, apiBaseUrl }) => {
+    const response = await request.get(`${apiBaseUrl}/objects/${objectId}`);
+    expect(response.status()).toBe(apiPayload.statusCodes.get);
     const resdata = await response.json();
     expect(resdata.id).toBe(objectId);
-    expect(resdata.data.year).toBe(2019);
+    expect(resdata.data.year).toBe(apiPayload.createData.data.year);
 
 });
 
-test('Update the object via API', async ({ request }) => {
-    const response = await request.put(`${baseUrl}/objects/${objectId}`, {
-        data: {
-            "name": "Apple MacBook Pro 16",
-            "data": {
-                "year": 2019,
-                "price": 2049.99,
-                "CPU model": "Intel Core i9",
-                "Hard disk size": "1 TB",
-                "color": "silver"
-            }
-        },
-        Headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        }
-
-    });
-    expect(response.status()).toBe(200);
+test('Update the object via API', async ({ request, apiBaseUrl }) => {
+    const response = await request.put(`${apiBaseUrl}/objects/${objectId}`, {
+        data: apiPayload.updateData
+    },
+        {
+            headers: apiPayload.headers
+        });
+    expect(response.status()).toBe(apiPayload.statusCodes.update);
     const resdata = await response.json();
-    expect(resdata.data.price).toBe(2049.99);
-    expect(resdata.data.color).toBe("silver");
+    expect(resdata.data.price).toBe(apiPayload.updateData.data.price);
+    expect(resdata.data.color).toBe(apiPayload.updateData.data.color);
 });
 
-test('Partial update the object via API', async ({ request }) => {
-    const response = await request.patch(`${baseUrl}/objects/${objectId}`, {
-        data: {
-            "name": "Apple MacBook Pro 17"
-        },
-        Headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        }
-    });
-    expect(response.status()).toBe(200);
+test('Partial update the object via API', async ({ request, apiBaseUrl }) => {
+    const response = await request.patch(`${apiBaseUrl}/objects/${objectId}`, {
+        data: apiPayload.partialUpdateData
+    },
+        {
+            headers: apiPayload.headers
+        });
+    expect(response.status()).toBe(apiPayload.statusCodes.partialUpdate);
     const resdata = await response.json();
-    expect(resdata.name).toBe("Apple MacBook Pro 17");
+    expect(resdata.name).toBe(apiPayload.partialUpdateData.name);
 
 });
 
-test('Delete the object via API', async ({ request }) => {
-    const response = await request.delete(`${baseUrl}/objects/${objectId}`);
-    expect(response.status()).toBe(200);
+test('Delete the object via API', async ({ request, apiBaseUrl }) => {
+    const response = await request.delete(`${apiBaseUrl}/objects/${objectId}`);
+    expect(response.status()).toBe(apiPayload.statusCodes.delete);
 
 });

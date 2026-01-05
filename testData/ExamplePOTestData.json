@@ -1,0 +1,14 @@
+{
+    "email": "amolsangale@gmail.com",
+    "password": "Amol@1234",
+    "productName": "ZARA COAT 3",
+    "month": "11",
+    "date": "29",
+    "cvv": "666",
+    "name": "Amol",
+    "couponCode": "rahulshettyacademy",
+    "country": "Brazil",
+    "register": {
+        "occupation": "Student"
+    }
+}
